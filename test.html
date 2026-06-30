@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Тест: Угадай художника</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+        }
+        #app {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 12px;
+            margin: 15px 0 5px 0;
+            border: 2px solid #ddd;
+        }
+        .title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin: 5px 0 10px 0;
+        }
+        .question-text {
+            font-size: 18px;
+            color: #555;
+            margin-bottom: 15px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            padding: 14px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover {
+            background: #e3f0ff;
+            border-color: #007bff;
+        }
+        .correct {
+            background: #d4edda !important;
+            border-color: #28a745 !important;
+        }
+        .wrong {
+            background: #f8d7da !important;
+            border-color: #dc3545 !important;
+        }
+        .disabled-btn {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        #feedback {
+            font-size: 20px;
+            margin-top: 15px;
+        }
+        #score {
+            font-size: 18px;
+            color: #555;
+            margin-top: 10px;
+        }
+        #next-btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            margin-top: 15px;
+            display: none;
+        }
+        #next-btn:hover {
+            background: #0056b3;
+        }
+        .restart-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 12px;
+            font-size: 18px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .restart-btn:hover {
+            background: #1e7e34;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <h1>🎨 Угадай художника</h1>
+        <div id="question"></div>
+    </div>
+
+    <script>
+        // ========== ОБЩИЙ СПИСОК ВСЕХ ХУДОЖНИКОВ ==========
+        const allArtists = [
+            "Врубель",
+			"Саврасов",
+			"Куинджи",
+			"Крамской",
+			"Серебрякова",
+			"Айвазовский",
+			"Серов",
+			"Перов",
+			"Поленов",
+			"Петров-Водкин",
+			"Шагал",
+			"Верещагин",
+			"Шишкин",
+			"Боровиковский",
+			"Яблонская",
+			"Репин",
+			"Брюлов",
+			"Пименов",
+			"Левитан",
+			"Пукирев",
+			"Нестеров",
+			"Суриков",
+			"Васнецов",
+			"Иванов",
+			"Федотов",
+			"Грабарь",
+			"Венецианов",
+			"Ендогуров",
+			"Белюкин",
+			"Богданов-Бельский",
+			"Бубнов",
+			"Маковский",
+			"Рылов",
+			"Пимоненко",
+			"Шильдер",
+			"Семирадский",
+			"Шаньков"
+        ];
+        // ==================================================
+
+        // ========== СПИСОК КАРТИН (только правильный художник и подпись) ==========
+        const data = [
+            {
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/vrubel.jpg",
+                title: "Демон сидящий",
+                correct: "Врубель"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy1000/work/ac2/402567.webp",
+                title: "Грачи прилетели",
+                correct: "Саврасов"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy1200/work/57c/399752.webp",
+                title: "Царевна-Лебедь",
+                correct: "Врубель"
+            },
+			{
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/kuindzhi.jpg",
+                title: "Лунная ночь на Днепре",
+                correct: "Куинджи"
+            },
+			{
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/neizvestn.jpg",
+                title: "Неизвестная",
+                correct: "Крамской"
+            },
+			{
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/krasot.jpg",
+                title: "За туалетом",
+                correct: "Серебрякова"
+            },
+			{
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/val.jpeg",
+                title: "Девятый вал",
+                correct: "Айвазовский"
+            },
+			{
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/persik.jpeg",
+                title: "Девочка с персиками",
+                correct: "Серов"
+            },
+			{
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/dvor.jpeg",
+                title: "Московский дворик",
+                correct: "Поленов"
+            },
+			{
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/kon.jpg",
+                title: "Купание красного коня",
+                correct: "Петров-Водкин"
+            },
+			{
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/shagal.jpg",
+                title: "Над городом",
+                correct: "Шагал"
+            },
+			{
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/voyna.jpg",
+                title: "Апофеоз войны",
+                correct: "Верещагин"
+            },
+			{
+                image: "https://grandfor.ru/wp-content/uploads/stat/zhiv/rozh.jpg",
+                title: "Рожь",
+                correct: "Шишкин"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy800/work/81f/319135@2x.webp",
+                title: "Боярыня Морозова",
+                correct: "Суриков"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy1000/work/391/714699.webp",
+                title: "Портрет Марии Лопухиной",
+                correct: "Боровиковский"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy1200/work/83f/304550.webp",
+                title: "На севере диком...",
+                correct: "Шишкин"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy1200/work/0e3/7510999.webp",
+                title: "Утро",
+                correct: "Яблонская"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy800/work/8ee/390740.webp",
+                title: "Купчиха за чаем",
+                correct: "Кустодиев"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy800/work/6ef/382024@2x.webp",
+                title: "Христос в пустыне",
+                correct: "Крамской"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy800/work/e28/352452@2x.webp",
+                title: "Запорожцы",
+                correct: "Репин"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy800/work/3c5/400542@2x.webp",
+                title: "Последний день Помпеи",
+                correct: "Брюлов"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy800/work/1cf/382609@2x.webp",
+                title: "Всадница",
+                correct: "Брюлов"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy800/work/0c9/304009@2x.webp",
+                title: "Март",
+                correct: "Левитан"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy800/work/75e/543153@2x.webp",
+                title: "Новая Москва",
+                correct: "Пименов"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy800/work/6f5/292210@2x.webp",
+                title: "Неравный брак",
+                correct: "Пукирев"
+            },
+			{
+                image: "https://artchive.ru/res/media/img/oy800/work/835/452465@2x.webp",
+                title: "Над вечным покоем",
+                correct: "Левитан"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%9B%D0%B5%D0%B2%D0%B8%D1%82%D0%B0%D0%BD%20%D0%B7%D0%BE%D0%BB%D0%BE%D1%82%D0%B0%D1%8F%20%D0%BE%D1%81%D0%B5%D0%BD%D1%8C.png",
+                title: "Золотая осень",
+                correct: "Левитан"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%9B%D0%B5%D0%B2%D0%B8%D1%82%D0%B0%D0%BD%20%D0%B2%D0%B5%D1%87%D0%B5%D1%80%D0%BD%D0%B8%D0%B9%20%D0%B7%D0%B2%D0%BE%D0%BD.png",
+                title: "Вечерний звон",
+                correct: "Левитан"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D1%80%D0%B5%D0%BF%D0%B8%D0%BD%20%D0%B1%D1%83%D1%80%D0%BB%D0%B0%D0%BA%D0%B8%20%D0%BD%D0%B0%20%D0%B2%D0%BE%D0%BB%D0%B3%D0%B5.png",
+                title: "Бурлаки на Волге",
+                correct: "Репин"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%A0%D0%B5%D0%BF%D0%B8%D0%BD%20%D0%BA%D1%80%D0%B5%D1%81%D1%82%D0%BD%D1%8B%D0%B9%20%D1%85%D0%BE%D0%B4%20%D0%B2%20%D0%BA%D1%83%D1%80%D1%81%D0%BA%D0%BE%D0%B9%20%D0%B3%D1%83%D0%B1%D0%B5%D1%80%D0%BD%D0%B8%D0%B8.png",
+                title: "Крестный ход в Курской губернии",
+                correct: "Репин"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%A0%D0%B5%D0%BF%D0%B8%D0%BD%20%D0%98%D0%B2%D0%B0%D0%BD%20%D0%B3%D1%80%D0%BE%D0%B7%D0%BD%D1%8B%D0%B9%20%D0%B8%20%D1%81%D1%8B%D0%BD%20%D0%B5%D0%B3%D0%BE%20%D0%B8%D0%B2%D0%B0%D0%BD.png",
+                title: "Иван Грозный и сын его Иван",
+                correct: "Репин"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%BD%D0%B5%D1%81%D1%82%D0%B5%D1%80%D0%BE%D0%B2%20%D0%BD%D0%B0%20%D1%80%D1%83%D1%81%D0%B8%20%D0%B4%D1%83%D1%88%D0%B0%20%D0%BD%D0%B0%D1%80%D0%B0%D0%BE%D0%B4%D0%B0.png",
+                title: "На Руси",
+                correct: "Нестеров"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%9D%D0%B5%D1%81%D1%82%D0%B5%D1%80%D0%BE%D0%B2%20%D0%B2%D0%B8%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%BE%D1%82%D1%80%D0%BE%D0%BA%D1%83%20%D0%B2%D0%BE%D1%80%D1%84%D0%BE%D0%BB%D0%BE%D0%BC%D0%B5%D1%8E.png",
+                title: "Видение отроку Ворфоломею",
+                correct: "Нестеров"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%A1%D1%83%D1%80%D0%B8%D0%BA%D0%BE%D0%B2%20%D0%A3%D1%82%D1%80%D0%BE%20%D1%81%D1%82%D1%80%D0%B5%D0%BB%D0%B5%D1%86%D0%BA%D0%BE%D0%B9%20%D0%BA%D0%B0%D0%B7%D0%BD%D0%B8.png",
+                title: "Утро стрелецкой казни",
+                correct: "Суриков"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%92%D0%B0%D1%81%D0%BD%D0%B5%D1%86%D0%BE%D0%B2%20%D0%BA%D0%BE%D0%B2%D0%B5%D1%80%20%D1%81%D0%B0%D0%BC%D0%BE%D0%BB%D0%B5%D1%82.png",
+                title: "Ковер-самолет",
+                correct: "Васнецов"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%A1%D0%B5%D1%80%D0%BE%D0%B2%20%D0%BF%D0%BE%D1%85%D0%B8%D1%89%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%B5%D0%B2%D1%80%D0%BE%D0%BF%D1%8B.png",
+                title: "Похищение Европы",
+                correct: "Серов"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%B0%D0%B9%D0%B2%D0%B0%D0%B7%D0%BE%D0%B2%D1%81%D0%BA%D0%B8%D0%B9%20%D1%80%D0%B0%D0%B4%D1%83%D0%B3%D0%B0.png",
+                title: "Радуга",
+                correct: "Айвазовский"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%98%D0%B2%D0%B0%D0%BD%D0%BE%D0%B2%20%D1%8F%D0%B2%D0%BB%D0%B5%D0%BD%D0%B8%D0%B5%20%D1%85%D1%80%D0%B8%D1%81%D1%82%D0%B0%20%D0%BD%D0%B0%D1%80%D0%BE%D0%B4%D1%83.png",
+                title: "Явление Христа народу",
+                correct: "Иванов"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%9F%D0%BE%D0%BB%D0%B5%D0%BD%D0%BE%D0%B2%20%D0%B7%D0%B0%D1%80%D0%BE%D1%81%D1%88%D0%B8%D0%B9%20%D0%BF%D1%80%D1%83%D0%B4.png",
+                title: "Заросший пруд",
+                correct: "Поленов"
+            },
+			{
+                image: "https://monmilan.ru/upload/blog/%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B5%20%D1%85%D1%83%D0%B4%D0%BE%D0%B6%D0%BD%D0%B8%D0%BA%D0%B8/%D0%9F%D0%B5%D1%80%D0%BE%D0%B2%20%D1%82%D1%80%D0%BE%D0%B9%D0%BA%D0%B0.png",
+                title: "Тройка",
+                correct: "Перов"
+            },
+			{
+                image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/16/Ilya_Repin_Unexpected_visitors.jpg/960px-Ilya_Repin_Unexpected_visitors.jpg",
+                title: "Не ждали",
+                correct: "Репин"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/551455688.jpg",
+                title: "Русская венера",
+                correct: "Кустодиев"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/948089599.jpg",
+                title: "Сватовство майора",
+                correct: "Федотов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/21028680/720150756.jpg",
+                title: "Охотники на привале",
+                correct: "Перов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/598147583.jpg",
+                title: "Завтрак аристократа",
+                correct: "Федотов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/152075195.jpg",
+                title: "Дубовая роща",
+                correct: "Шишкин"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/423767089.jpg",
+                title: "Берёзовая роща",
+                correct: "Куинджи"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/444888305.jpg",
+                title: "Баян",
+                correct: "Васнецов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/882583618.jpg",
+                title: "Вирсавия",
+                correct: "Брюлов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/417916870.jpg",
+                title: "Радуга",
+                correct: "Куинджи"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/753192138.jpg",
+                title: "Купание",
+                correct: "Кустодиев"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/460955810.jpg",
+                title: "Февральская лазурь",
+                correct: "Грабарь"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/940151977.jpg",
+                title: "Крестьянка с васильками",
+                correct: "Венецианов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/250952148.jpg",
+                title: "Начало весны",
+                correct: "Ендогуров"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/702929687.jpg",
+                title: "Белая Россия. Исход",
+                correct: "Белюкин"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/719903564.jpg",
+                title: "Озеро. Русь",
+                correct: "Левитан"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/768820190.jpg",
+                title: "Портрет Шаляпина",
+                correct: "Кустодиев"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/231011962.jpg",
+                title: "Устный счёт",
+                correct: "Богданов-Бельский"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/883682250.jpg",
+                title: "Утро на Куликовом поле",
+                correct: "Бубнов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/526516723.jpg",
+                title: "Девочка с гусями",
+                correct: "Маковский"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/384710693.jpg",
+                title: "В голубом просторе",
+                correct: "Рылов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/669778442.jpg",
+                title: "После побоища",
+                correct: "Васнецов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/219860839.jpg",
+                title: "Святочное гадание",
+                correct: "Пимоненко"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/918069458.jpg",
+                title: "Лето",
+                correct: "Левитан"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/558843994.jpg",
+                title: "Поцелуйный обряд",
+                correct: "Маковский"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/833721923.jpg",
+                title: "Дорога во ржи",
+                correct: "Шишкин"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/110986328.jpg",
+                title: "Дети",
+                correct: "Серов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/436126708.jpg",
+                title: "Садко",
+                correct: "Репин"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/283691406.jpg",
+                title: "Девушки на берегу",
+                correct: "Нестеров"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/583920288.jpg",
+                title: "Ранний снег",
+                correct: "Поленов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/785162353.jpg",
+                title: "Масленицы",
+                correct: "Кустодиев"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/409896850.jpg",
+                title: "Пчельник",
+                correct: "Шильдер"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/719573974.jpg",
+                title: "Лилии",
+                correct: "Левитан"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/207116699.jpg",
+                title: "Радость праведных о Господе",
+                correct: "Васнецов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/146911621.jpg",
+                title: "Тарас Бульба",
+                correct: "Бубнов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/414923095.jpg",
+                title: "Ярмарка",
+                correct: "Кустодиев"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/212609863.jpg",
+                title: "Смертельно раненный",
+                correct: "Верещагин"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/518139648.jpg",
+                title: "Христос у Марфы и Марии",
+                correct: "Семирадский"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/293798828.jpg",
+                title: "Беллерофонт отправляется в поход против Химеры",
+                correct: "Иванов"
+            },
+			{
+                image: "https://sr.gallerix.ru/_EX/2037947957/982147216.jpg",
+                title: "Засадный полк",
+                correct: "Шаньков"
+            }
+            
+        ];
+        // ==================================================
+
+        let current = 0;
+        let score = 0;
+        let answered = false;
+
+        // Функция перемешивания массива
+        function shuffle(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // === НОВАЯ ФУНКЦИЯ: перемешиваем список картин ===
+        function shuffleData() {
+            return shuffle([...data]); // Создаём копию и перемешиваем
+        }
+
+        // Перемешанный список картин (глобальная переменная)
+        let shuffledData = shuffleData();
+
+        // Генерация вариантов ответа (4 штуки, правильный всегда есть)
+        function generateOptions(correctArtist) {
+            let others = allArtists.filter(name => name !== correctArtist);
+            others = shuffle(others);
+            const selectedOthers = others.slice(0, 3);
+            let options = [correctArtist, ...selectedOthers];
+            return shuffle(options);
+        }
+
+        function render() {
+            const item = shuffledData[current];
+            const correct = item.correct;
+            const options = generateOptions(correct);
+
+            let html = `
+                <img src="${item.image}" alt="Картина" onerror="this.src='https://via.placeholder.com/300x200?text=Картинка+не+загрузилась'">
+                <div class="title">${item.title}</div>
+                <div class="question-text">Кто автор этой картины?</div>
+                <div id="options">
+            `;
+
+            options.forEach(name => {
+                html += `<button class="option-btn" data-name="${name}">${name}</button>`;
+            });
+
+            html += `
+                </div>
+                <div id="feedback"></div>
+                <button id="next-btn">Следующая картина →</button>
+                <div id="score">Вопрос ${current+1} из ${shuffledData.length}</div>
+            `;
+
+            document.getElementById('question').innerHTML = html;
+            answered = false;
+
+            // Обработчики для кнопок вариантов
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    if (answered) return;
+                    const selected = this.dataset.name;
+                    const correct = shuffledData[current].correct;
+                    const allBtns = document.querySelectorAll('.option-btn');
+
+                    allBtns.forEach(b => b.classList.add('disabled-btn'));
+
+                    allBtns.forEach(b => {
+                        if (b.dataset.name === correct) {
+                            b.classList.add('correct');
+                        }
+                    });
+
+                    if (selected === correct) {
+                        score++;
+                        document.getElementById('feedback').innerHTML = '<p style="color:#28a745;">✅ Правильно!</p>';
+                    } else {
+                        this.classList.add('wrong');
+                        document.getElementById('feedback').innerHTML = `<p style="color:#dc3545;">❌ Неправильно. Правильный ответ: ${correct}</p>`;
+                    }
+
+                    answered = true;
+                    document.getElementById('next-btn').style.display = 'block';
+                    document.getElementById('score').textContent = `Вопрос ${current+1} из ${shuffledData.length} | Баллов: ${score}`;
+                });
+            });
+
+            // Обработчик кнопки "Следующая"
+            document.getElementById('next-btn').addEventListener('click', function() {
+                current++;
+                if (current < shuffledData.length) {
+                    render();
+                } else {
+                    document.getElementById('question').innerHTML = `
+                        <h2>🎉 Тест завершён!</h2>
+                        <div style="font-size: 30px; margin: 20px 0;">Правильных ответов: ${score} из ${shuffledData.length}</div>
+                        <div style="font-size: 40px; margin: 10px 0;">
+                            ${score === shuffledData.length ? '🏆 Отлично!' : score >= shuffledData.length/2 ? '😊 Хорошо!' : 'А теперь давай по новой'}
+                        </div>
+                        <button class="restart-btn" onclick="location.reload()">Пройти заново</button>
+                    `;
+                }
+            });
+        }
+
+        render();
+    </script>
+</body>
+</html>
